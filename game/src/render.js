@@ -593,9 +593,12 @@ export function drawTitle(ctx, game, t) {
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
   roundRect(ctx, VIEW_W / 2 - 190, 330 + 58, 380, 16, 8); ctx.fill();
   text(ctx, '▶  START THE ESCAPE', VIEW_W / 2, 380, 32, '#fff8ea', 'center', '900');
-  text(ctx, 'SPACE / ↑ jump      ↓ hide in hay      SHIFT dash      M mute', VIEW_W / 2, 452, 22, '#fff3d6', 'center', '700');
-  text(ctx, 'Eat corn to slow the farmer. Reach the forest at 1500 m to escape!', VIEW_W / 2, 486, 22, '#ffe9b0', 'center', '700');
-  text(ctx, 'Farmyard → Barn → Kitchen — the oven is HOT and the knives fall fast', VIEW_W / 2, 518, 20, '#ffe9b0', 'center', '600');
+  // Subtitle lines sit over the farmhouse/hill, so they get the same dark
+  // outline as the title instead of flat text (V2 verification fix: the
+  // farmhouse door crossed "M mute" and its wall crossed "escape!").
+  textOutline(ctx, 'SPACE / ↑ jump      ↓ hide in hay      SHIFT dash      M mute', VIEW_W / 2, 452, 22, '#fff3d6', '#4a2408', 'center', '700');
+  textOutline(ctx, 'Eat corn to slow the farmer. Reach the forest at 1500 m to escape!', VIEW_W / 2, 486, 22, '#ffe9b0', '#4a2408', 'center', '700');
+  textOutline(ctx, 'Farmyard → Barn → Kitchen — the oven is HOT and the knives fall fast', VIEW_W / 2, 518, 20, '#ffe9b0', '#4a2408', 'center', '600');
   if (game.best > 0) text(ctx, `Best escape so far: ${Math.floor(game.best)} m`, VIEW_W / 2, 560, 24, '#ffb52e', 'center', '800');
   text(ctx, 'An original game — no turkeys were harmed (yet)', VIEW_W / 2, 690, 15, 'rgba(255, 243, 214, 0.75)', 'center', '600');
 }

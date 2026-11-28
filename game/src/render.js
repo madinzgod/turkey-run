@@ -62,6 +62,21 @@ function drawSun(ctx, x, y, r) {
   ctx.beginPath(); ctx.arc(x - r * 0.2, y - r * 0.2, r * 0.55, 0, Math.PI * 2); ctx.fill();
 }
 
+// --- A grass tuft that reads as grass, not a "V" checkmark: four blades
+// fanning from one base point, varying in length and lean, in two greens. ---
+function drawTuft(ctx, x, baseY, colorA, colorB) {
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  const blades = [[-9, 15, colorA], [-3, 19, colorB], [3, 17, colorA], [9, 13, colorB]];
+  for (const [dx, len, color] of blades) {
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, baseY);
+    ctx.quadraticCurveTo(x + dx * 0.4, baseY - len * 0.6, x + dx, baseY - len);
+    ctx.stroke();
+  }
+}
+
 // --- The turkey, drawn facing right, mid-stride. bob = run-cycle phase. ---
 export function drawTurkey(ctx, x, y, opts = {}) {
   const { bob = 0, hidden = false, dashing = false, hurt = false, scale = 1 } = opts;
@@ -156,23 +171,31 @@ export function drawFarmer(ctx, x, y, opts = {}) {
   roundRect(ctx, -22, -104, 44, 56, 10); ctx.fill();
   ctx.fillStyle = PALETTE.farmerOveralls;
   roundRect(ctx, -20, -72, 40, 26, 8); ctx.fill();
+  // Overall straps + bib outline, so the overalls read as overalls instead
+  // of the torso melting into one blue mass at judge size.
+  ctx.strokeStyle = '#1d3550';
+  ctx.lineWidth = 2;
+  roundRect(ctx, -20, -72, 40, 26, 8); ctx.stroke();
+  ctx.fillStyle = PALETTE.farmerOveralls;
+  ctx.fillRect(-14, -104, 7, 34);
+  ctx.fillRect(7, -104, 7, 34);
   // Arms reaching forward, one gripping the pitchfork.
   ctx.strokeStyle = PALETTE.farmerShirt;
   ctx.lineWidth = 9;
   ctx.beginPath();
   ctx.moveTo(14, -92); ctx.lineTo(34, -78 + swing * 0.4);
   ctx.stroke();
-  // Pitchfork.
+  // Pitchfork, shifted left so its tines clear the title ribbon's corner.
   ctx.strokeStyle = '#8a6a3a';
   ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(30, -120); ctx.lineTo(44, -58);
+  ctx.moveTo(20, -120); ctx.lineTo(34, -58);
   ctx.stroke();
   ctx.strokeStyle = '#cfd6de';
   ctx.lineWidth = 3;
   for (let i = -1; i <= 1; i += 1) {
     ctx.beginPath();
-    ctx.moveTo(30 + i * 7, -120); ctx.lineTo(34 + i * 9, -138);
+    ctx.moveTo(20 + i * 7, -120); ctx.lineTo(24 + i * 9, -138);
     ctx.stroke();
   }
   // Head + hat.
@@ -346,16 +369,25 @@ function drawCorn(ctx, e, t) {
 function drawFeather(ctx, e, t) {
   const bobY = Math.sin(t * 2.4 + e.bob) * 6;
   ctx.save();
-  ctx.fillStyle = 'rgba(255, 243, 214, 0.3)';
-  ctx.beginPath(); ctx.arc(e.x + e.w / 2, e.y + e.h / 2 + bobY, 28, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255, 243, 214, 0.22)';
+  ctx.beginPath(); ctx.arc(e.x + e.w / 2, e.y + e.h / 2 + bobY, 20, 0, Math.PI * 2); ctx.fill();
   ctx.translate(e.x + e.w / 2, e.y + e.h / 2 + bobY);
   ctx.scale(1.35, 1.35);
-  ctx.rotate(Math.sin(t * 1.4) * 0.25);
+  ctx.rotate(0.45 + Math.sin(t * 1.4) * 0.2);
+  // Asymmetric vane — wide on one side of the shaft, narrow on the other —
+  // so it reads as a feather, not a leaf or a bean.
   ctx.fillStyle = PALETTE.feather;
-  ctx.beginPath(); ctx.ellipse(0, 0, 8, 16, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#c9b98a';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, 16); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-3, 0, 10, 16, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e8dfc0';
+  ctx.beginPath(); ctx.ellipse(4, -2, 5, 13, 0, 0, Math.PI * 2); ctx.fill();
+  // Shaft past the tip and the base, with barb ticks.
+  ctx.strokeStyle = '#b8a878';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, 22); ctx.stroke();
+  ctx.lineWidth = 1.5;
+  for (const by of [-10, -4, 2, 8]) {
+    ctx.beginPath(); ctx.moveTo(0, by); ctx.lineTo(-7, by + 4); ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -366,7 +398,7 @@ function drawKnifeWarning(ctx, k, t) {
   ctx.beginPath();
   ctx.ellipse(k.warnX, GROUND_Y - 4, k.warnW / 2 + 8, 9, 0, 0, Math.PI * 2);
   ctx.fill();
-  textOutline(ctx, '!', k.warnX, GROUND_Y - 78, 58, '#ff5a3c', '#2e1a0a');
+  textOutline(ctx, '!', k.warnX, GROUND_Y - 30, 58, '#ff5a3c', '#2e1a0a');
 }
 
 function drawKnife(ctx, k) {
@@ -428,12 +460,15 @@ function drawBackdrop(ctx, stageIdx, scrollX, t) {
     ctx.moveTo(165, 170); ctx.lineTo(165, 300);
     ctx.moveTo(90, 235); ctx.lineTo(240, 235);
     ctx.stroke();
-    // Copper pans hanging on hooks.
+    // Copper pans hanging on hooks — the hook runs down to the pan's top
+    // with a loop, so they read as pans on hooks instead of rings with a
+    // dash floating above them.
     for (let i = 0; i < 4; i += 1) {
       const px = 350 + i * 82;
       ctx.strokeStyle = '#5a3a1a';
       ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(px, 148); ctx.lineTo(px, 172); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px, 148); ctx.lineTo(px, 180); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, 184, 5, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#b5542a';
       ctx.beginPath(); ctx.arc(px, 206, 26, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#8a3a1e';
@@ -462,21 +497,23 @@ function drawBackdrop(ctx, stageIdx, scrollX, t) {
     text(ctx, 'DINNER 6 PM!', 1052, 196, 28, '#fff3d6', 'center', '800');
     text(ctx, 'main course: GOBBLE', 1052, 232, 19, '#ffb52e', 'center', '700');
     // A readable turkey silhouette in pale chalk-yellow — body, tail fan,
-    // head and beak — so the menu board's mascot reads at judge size
-    // instead of as a brown smudge.
+    // head, beak and wattle, bigger and wider-fanned now, so the menu
+    // board's mascot reads at judge size instead of as a yellow smudge.
     ctx.fillStyle = '#ffd98a';
-    for (let i = 0; i < 3; i += 1) {
-      const a = -0.7 + i * 0.7;
+    for (let i = 0; i < 5; i += 1) {
+      const a = -0.9 + i * 0.45;
       ctx.save();
-      ctx.translate(1044, 258);
+      ctx.translate(1042, 260);
       ctx.rotate(a);
-      ctx.beginPath(); ctx.ellipse(-8, 0, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-11, 0, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
-    ctx.beginPath(); ctx.ellipse(1052, 260, 11, 8, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(1064, 252, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(1052, 262, 14, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(1066, 252, 7, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ff8a1a';
-    ctx.beginPath(); ctx.moveTo(1069, 250); ctx.lineTo(1076, 253); ctx.lineTo(1069, 256); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(1072, 250); ctx.lineTo(1080, 254); ctx.lineTo(1072, 258); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d33a2c';
+    ctx.beginPath(); ctx.arc(1068, 260, 2.5, 0, Math.PI * 2); ctx.fill();
     // Big wall clock, 6 o'clock: it fills the dead middle band and says
     // dinner time without another word of text.
     ctx.fillStyle = '#5a3a1a';
@@ -689,16 +726,8 @@ function drawBackdrop(ctx, stageIdx, scrollX, t) {
   ctx.fillRect(0, GROUND_Y, VIEW_W, VIEW_H - GROUND_Y);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
   ctx.fillRect(0, GROUND_Y, VIEW_W, 6);
-  ctx.strokeStyle = stage.grass;
-  ctx.lineWidth = 3;
   for (let x = 20; x < VIEW_W; x += 90) {
-    const gx = x - (scrollX % 90);
-    ctx.beginPath();
-    ctx.moveTo(gx, GROUND_Y + 4);
-    ctx.lineTo(gx - 5, GROUND_Y - 10);
-    ctx.moveTo(gx + 4, GROUND_Y + 4);
-    ctx.lineTo(gx + 9, GROUND_Y - 8);
-    ctx.stroke();
+    drawTuft(ctx, x - (scrollX % 90), GROUND_Y + 4, stage.grass, '#4a6e2a');
   }
 }
 
@@ -752,30 +781,23 @@ export function drawTitle(ctx, game, t) {
   drawBackdrop(ctx, 0, 9400, t);
   // Grass tufts on the title ground, filling the bare dirt between the
   // farmer and the turkey.
-  ctx.strokeStyle = '#5a7a2e';
-  ctx.lineWidth = 3;
   for (const tx of [350, 500, 650, 800, 950]) {
-    ctx.beginPath();
-    ctx.moveTo(tx, GROUND_Y + 14);
-    ctx.lineTo(tx - 6, GROUND_Y - 2);
-    ctx.moveTo(tx + 4, GROUND_Y + 14);
-    ctx.lineTo(tx + 10, GROUND_Y);
-    ctx.stroke();
+    drawTuft(ctx, tx, GROUND_Y + 14, '#5a7a2e', '#3e5c20');
   }
   // The dim and the ribbon go down BEFORE the characters, so both heroes
   // stay crisp instead of the farmer's head being darkened behind the
-  // panel. The ribbon is narrower now (x 260–1020): the pumpkins and the
+  // panel. The ribbon is narrower now (x 270–990): the pumpkins and the
   // farmer clear it, and the turkey's tail stays out of it too.
   ctx.fillStyle = 'rgba(46, 26, 10, 0.32)';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   ctx.fillStyle = 'rgba(46, 26, 10, 0.45)';
-  roundRect(ctx, 260, 425, 760, 150, 14); ctx.fill();
+  roundRect(ctx, 270, 425, 720, 150, 14); ctx.fill();
   // Characters stand clear of the centred text, drawn bigger so the
   // game's two stars read at judge size: farmer left, turkey right.
   // V5: farmer at x 210, clear of the farmhouse — door AND right window
   // fully visible — and clear of the ribbon's left edge.
   drawFarmer(ctx, 210, GROUND_Y, { bob: t * 6, mode: 'chase', scale: 1.15 });
-  drawTurkey(ctx, 1100, GROUND_Y, { bob: t * 6, scale: 1.7 });
+  drawTurkey(ctx, 1125, GROUND_Y, { bob: t * 6, scale: 1.6 });
   textOutline(ctx, "GOBBLE'S", VIEW_W / 2, 150, 92, '#ffb52e', '#4a2408');
   textOutline(ctx, 'GREAT ESCAPE', VIEW_W / 2, 232, 92, '#fff3d6', '#4a2408');
   text(ctx, 'Thanksgiving is coming. The farmer is coming faster. RUN, Gobble, RUN!', VIEW_W / 2, 292, 26, '#fff3d6', 'center', '700');
@@ -810,9 +832,12 @@ export function drawEnd(ctx, game, t, escaped) {
   if (escaped) {
     // FOREST, drawn on its own: dusk sky, a varied treeline, pines with a
     // clear gap for the turkey — no farmhouse anywhere in this scene.
+    // Sunset sky: deep orange at the top fading to a pale-gold horizon, so
+    // the dark treeline reads against a light band instead of tan on tan.
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-    sky.addColorStop(0, '#f0c078');
-    sky.addColorStop(1, '#c99a5a');
+    sky.addColorStop(0, '#dd7a3a');
+    sky.addColorStop(0.55, '#f0a860');
+    sky.addColorStop(1, '#f7d98a');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, VIEW_W, GROUND_Y);
     drawSun(ctx, 1120, 200, 40);
@@ -824,36 +849,57 @@ export function drawEnd(ctx, game, t, escaped) {
       ellipse(ctx, cx + 34, cy + 6, 40, 12);
       ellipse(ctx, cx - 36, cy + 8, 34, 11);
     }
-    ctx.strokeStyle = 'rgba(46, 26, 10, 0.6)';
-    ctx.lineWidth = 3;
+    // Distant birds as proper gull "m" curves, bigger and bolder, so they
+    // read as birds instead of tiny dark squiggles.
+    ctx.strokeStyle = 'rgba(46, 26, 10, 0.65)';
+    ctx.lineWidth = 4;
     ctx.lineCap = 'round';
     for (const [bx, by] of [[150, 150], [900, 90], [1150, 130]]) {
       ctx.beginPath();
-      ctx.moveTo(bx - 10, by); ctx.quadraticCurveTo(bx, by - 8, bx + 10, by);
+      ctx.moveTo(bx - 14, by);
+      ctx.quadraticCurveTo(bx - 7, by - 10, bx, by);
+      ctx.quadraticCurveTo(bx + 7, by - 10, bx + 14, by);
       ctx.stroke();
     }
-    // Distant forest: two depth layers of varied pine silhouettes with
-    // irregular spacing and a rolling mid-ground hill (seeded by index,
-    // so the shot is reproducible) — a real forest edge, not a scalloped
-    // hedge. V5: heights vary twice as much, trees jitter ±22 px with
-    // occasional gaps, and the hill puts the back row on land instead of
-    // floating over the sky gap. The rows sit lower (tops ~y 400) so the
-    // RUN AGAIN button clears the treeline instead of floating on it.
-    const pineRow = (baseY, hMin, hMax, color, step, seedOff) => {
-      ctx.fillStyle = color;
+    // Distant forest: two depth layers of varied trees — pines mixed with
+    // round-canopy trees, irregular spacing, a hazy far layer and a near
+    // layer with trunks (seeded by index, so the shot is reproducible) —
+    // a real forest edge, not a scalloped hedge. The rows sit lower (tops
+    // ~y 400) so the RUN AGAIN button clears the treeline instead of
+    // floating on it.
+    const treeRow = (baseY, hMin, hMax, color, step, seedOff, near) => {
       for (let i = 0; i < 24; i += 1) {
         if (Math.sin(i * 5.3 + seedOff) > 0.86) continue; // occasional gap
         const px = i * step - 20 + Math.sin(i * 2.7 + seedOff) * 22;
         const ph = hMin + (Math.sin(i * 3.1 + seedOff * 2) * 0.5 + 0.5) * (hMax - hMin);
         const pw = 26 + (Math.sin(i * 1.7 + seedOff) * 0.5 + 0.5) * 26;
-        ctx.beginPath();
-        ctx.moveTo(px - pw, baseY);
-        ctx.lineTo(px, baseY - ph);
-        ctx.lineTo(px + pw, baseY);
-        ctx.closePath(); ctx.fill();
+        const round = Math.sin(i * 7.7 + seedOff) > 0;
+        if (round) {
+          // Round-canopy tree: three overlapping crowns, trunk on the near row.
+          if (near) {
+            ctx.fillStyle = '#4a2e1a';
+            ctx.fillRect(px - 4, baseY - ph * 0.35, 8, ph * 0.35);
+          }
+          ctx.fillStyle = color;
+          ctx.beginPath(); ctx.arc(px, baseY - ph * 0.72, pw * 0.62, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px - pw * 0.5, baseY - ph * 0.45, pw * 0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + pw * 0.5, baseY - ph * 0.45, pw * 0.45, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Pine: triangle, trunk on the near row.
+          if (near) {
+            ctx.fillStyle = '#4a2e1a';
+            ctx.fillRect(px - 4, baseY - 14, 8, 14);
+          }
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(px - pw, baseY);
+          ctx.lineTo(px, baseY - ph);
+          ctx.lineTo(px + pw, baseY);
+          ctx.closePath(); ctx.fill();
+        }
       }
     };
-    pineRow(470, 30, 90, '#557a3e', 56, 1.3);
+    treeRow(470, 30, 90, '#6a8a4e', 56, 1.3, false);
     // Rolling mid-ground hill under the back row.
     ctx.fillStyle = '#4a6e34';
     ctx.beginPath();
@@ -862,7 +908,7 @@ export function drawEnd(ctx, game, t, escaped) {
       ctx.lineTo(x, 462 + Math.sin(x * 0.008 + 1.2) * 12);
     }
     ctx.lineTo(VIEW_W, GROUND_Y); ctx.lineTo(0, GROUND_Y); ctx.closePath(); ctx.fill();
-    pineRow(510, 50, 110, '#40632f', 62, 4.1);
+    treeRow(510, 50, 110, '#40632f', 62, 4.1, true);
     // Pines, varied in height, with a clear gap at x 900–1190 for the turkey.
     const pines = [
       [60, 150], [190, 120], [330, 180], [480, 130], [620, 170],
@@ -900,19 +946,32 @@ export function drawEnd(ctx, game, t, escaped) {
     ctx.fillRect(0, GROUND_Y, VIEW_W, VIEW_H - GROUND_Y);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
     ctx.fillRect(0, GROUND_Y, VIEW_W, 6);
-    // A dirt path from the treeline to the bottom, grass tufts and fallen
-    // leaves, so the ground band is a forest floor, not flat olive.
-    ctx.fillStyle = '#8a6b3a';
-    ctx.beginPath(); ctx.ellipse(1070, 680, 260, 70, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#5a7a2e';
+    // A dirt path winding from the treeline down to the viewer — tapered,
+    // with shaded edges and pebbles, exiting through the bottom edge so it
+    // reads as a path, not a puddle cut off by the screen edge.
+    ctx.fillStyle = '#a8844a';
+    ctx.beginPath();
+    ctx.moveTo(1010, GROUND_Y);
+    ctx.quadraticCurveTo(980, 660, 820, VIEW_H);
+    ctx.lineTo(1230, VIEW_H);
+    ctx.quadraticCurveTo(1160, 660, 1150, GROUND_Y);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#7a5a30';
     ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(1010, GROUND_Y);
+    ctx.quadraticCurveTo(980, 660, 820, VIEW_H);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(1150, GROUND_Y);
+    ctx.quadraticCurveTo(1160, 660, 1230, VIEW_H);
+    ctx.stroke();
+    ctx.fillStyle = '#8a6b3a';
+    for (const [px2, py2] of [[900, 700], [1050, 688], [1150, 706], [990, 640]]) {
+      ctx.beginPath(); ctx.ellipse(px2, py2, 8, 4, 0.3, 0, Math.PI * 2); ctx.fill();
+    }
     for (const tx of [120, 300, 480, 660, 840, 1180]) {
-      ctx.beginPath();
-      ctx.moveTo(tx, GROUND_Y + 24);
-      ctx.lineTo(tx - 6, GROUND_Y + 8);
-      ctx.moveTo(tx + 4, GROUND_Y + 24);
-      ctx.lineTo(tx + 10, GROUND_Y + 10);
-      ctx.stroke();
+      drawTuft(ctx, tx, GROUND_Y + 24, '#5a7a2e', '#3e5c20');
     }
     ctx.fillStyle = '#c98d4e';
     for (const [lx, ly] of [[200, 680], [420, 700], [700, 690], [980, 700], [1220, 680], [60, 700]]) {
@@ -952,20 +1011,78 @@ export function drawEnd(ctx, game, t, escaped) {
     // the RUN AGAIN button. The turkey is dizzy instead.
     ctx.fillStyle = 'rgba(60, 10, 5, 0.30)';
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    // Wall decor the V5 patches left bare: hanging herb bundles in the top
+    // corners (clear of the CAUGHT! title), a pepper-and-corn garland along
+    // the wall below the panel in two segments (clear of the RUN AGAIN
+    // button), and a small shelf with a teapot and cup on the left wall —
+    // so the caught screen reads as a kitchen again, not a bare tan wall.
+    const herbBundle = (hx) => {
+      ctx.strokeStyle = '#7a5a26';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(hx, 26); ctx.lineTo(hx, 44); ctx.stroke();
+      ctx.strokeStyle = '#5a7a2e';
+      ctx.lineWidth = 2.5;
+      for (const dx of [-8, 0, 8]) {
+        ctx.beginPath();
+        ctx.moveTo(hx, 44);
+        ctx.quadraticCurveTo(hx + dx, 70, hx + dx * 1.4, 96);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#c9a227';
+      ctx.fillRect(hx - 7, 40, 14, 6);
+    };
+    herbBundle(70);
+    herbBundle(1210);
+    const garland = (x0, x1) => {
+      ctx.strokeStyle = '#5a3a1a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x0, 312);
+      ctx.quadraticCurveTo((x0 + x1) / 2, 326, x1, 312);
+      ctx.stroke();
+      for (let i = 0; i < 5; i += 1) {
+        const gx = x0 + ((x1 - x0) * (i + 0.5)) / 5;
+        const gy = 318 + Math.sin((i / 4) * Math.PI) * 6;
+        ctx.fillStyle = i % 2 === 0 ? '#c93a2a' : '#e08a2e';
+        ctx.beginPath(); ctx.ellipse(gx, gy + 10, 7, 12, 0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#7fa03c';
+        ctx.fillRect(gx - 2, gy - 2, 4, 5);
+      }
+    };
+    garland(24, 452);
+    garland(828, 1256);
+    // Small shelf with a teapot and a cup on the left wall band.
+    ctx.fillStyle = '#7a5230';
+    ctx.fillRect(48, 396, 140, 10);
+    ctx.fillStyle = '#3a3f4a';
+    ctx.beginPath(); ctx.arc(96, 376, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(112, 368); ctx.lineTo(126, 360); ctx.lineTo(126, 376); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c9a227';
+    ctx.beginPath(); ctx.arc(96, 356, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d9c49a';
+    ctx.fillRect(140, 382, 22, 14);
+    ctx.fillStyle = '#b5542a';
+    ctx.fillRect(140, 378, 22, 4);
     // A braided rug under the characters and a tipped basket with spilled
     // corn at the right, so the ground band is a kitchen floor, not bare
     // brown — drawn after the dim, rug first so the characters stand on it.
     ctx.fillStyle = '#a8542e';
-    ctx.beginPath(); ctx.ellipse(470, 640, 260, 50, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(470, 640, 260, 42, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#7a3a1e';
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(470, 640, 220, 38, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(470, 640, 170, 26, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(470, 640, 220, 32, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(470, 640, 170, 21, 0, 0, Math.PI * 2); ctx.stroke();
+    // A tipped basket: woven body with a dark rim opening where the corn
+    // spilled out, so it reads as a basket, not a flat brown ellipse.
     ctx.fillStyle = '#8a5f38';
     ctx.beginPath(); ctx.ellipse(1120, 660, 46, 30, 0.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#5a3a1a';
+    ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(1120, 660, 46, 30, 0.5, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(1120, 660, 30, 18, 0.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(1120, 660, 14, 8, 0.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#4a2e1a';
+    ctx.beginPath(); ctx.ellipse(1088, 646, 16, 10, 0.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ffd23e';
     for (const [cx2, cy2] of [[1050, 672], [1075, 684], [1095, 668], [1035, 686], [1180, 676]]) {
       ctx.beginPath(); ctx.ellipse(cx2, cy2, 10, 6, 0.4, 0, Math.PI * 2); ctx.fill();
@@ -991,7 +1108,7 @@ export function drawEnd(ctx, game, t, escaped) {
       const a = t * 2 + i * 2.1;
       const sx = 570 + Math.cos(a) * 30;
       const sy = GROUND_Y - 112 + Math.sin(a) * 10;
-      sparkle(sx, sy, 11);
+      sparkle(sx, sy, 14);
       ctx.stroke();
     }
     // A readable panel behind the text block: solid now, so the kitchen
@@ -1008,8 +1125,8 @@ export function drawEnd(ctx, game, t, escaped) {
   ctx.fillStyle = '#ff8a1a';
   roundRect(ctx, VIEW_W / 2 - 170, 320, 340, 70, 16); ctx.fill();
   text(ctx, '↻  RUN AGAIN', VIEW_W / 2, 367, 30, '#fff8ea', 'center', '900');
-  // The hint rides on the empty ground band, clear of the characters.
-  textOutline(ctx, 'Press ENTER or click the button — or press T for the title screen', VIEW_W / 2, 668, 20, '#fff3d6', '#2e1a0a', 'center', '700');
+  // The hint rides on the clear floor below the rug, not on the rug's rings.
+  textOutline(ctx, 'Press ENTER or click the button — or press T for the title screen', VIEW_W / 2, 708, 20, '#fff3d6', '#2e1a0a', 'center', '700');
 }
 
 export function drawPauseHint(ctx) {

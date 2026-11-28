@@ -45,7 +45,7 @@ export function applyShot(name, game, world) {
     game.turkey.speed = STAGES[2].speed;
     seedWorld(world, 77, 1180, 2);
     // Farmer close, but not covering the turkey: both must read at a glance.
-    world.state.farmer.gap = 132;
+    world.state.farmer.gap = 92;
     world.state.entities.push(
       { kind: 'oven', x: 980, y: GROUND_Y - 118, w: 96, h: 118, passed: false },
       { kind: 'pot', x: 1140, y: GROUND_Y - 52, w: 62, h: 52, passed: false },
@@ -54,10 +54,16 @@ export function applyShot(name, game, world) {
     world.state.entities.push(
       { kind: 'feather', x: 760, y: GROUND_Y - 170, w: 34, h: 34, passed: false, bob: 1 },
     );
-    // A carving knife already falling, right ahead of the turkey.
-    world.state.knives.push({
-      x: 700, y: 260, vy: 420, state: 'fall', t: 1, warnX: 700, warnW: 46,
-    });
+    // A carving knife already falling, right ahead of the turkey, plus a
+    // second knife telegraphing its warning shadow further ahead.
+    world.state.knives.push(
+      {
+        x: 700, y: 260, vy: 420, state: 'fall', t: 1, warnX: 700, warnW: 46,
+      },
+      {
+        x: 890, y: -90, vy: 0, state: 'warn', t: 0.2, warnX: 890, warnW: 46,
+      },
+    );
     return;
   }
   if (name === 'caught') {

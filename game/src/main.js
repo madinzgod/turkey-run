@@ -26,6 +26,23 @@ const input = createInput(canvas);
 const audio = createAudio();
 const world = createWorld(20261128);
 
+function loadBest() {
+  try {
+    const v = Number(window.localStorage.getItem('gobbleBest'));
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveBest(meters) {
+  try {
+    window.localStorage.setItem('gobbleBest', String(Math.floor(meters)));
+  } catch {
+    // Storage unavailable (private mode, file://) — the run still counts.
+  }
+}
+
 const game = {
   screen: 'title', // title | play | caught | escaped | paused
   prevScreen: 'play',
@@ -36,7 +53,7 @@ const game = {
   stageBanner: 0,
   scrollX: 0,
   runBob: 0,
-  best: 0,
+  best: loadBest(), // persistent best distance, survives reloads
   hidden: false,
   hideT: 0,
   dashing: false,
@@ -87,6 +104,7 @@ function startRun() {
 function endRun(escaped) {
   game.screen = escaped ? 'escaped' : 'caught';
   game.best = Math.max(game.best, game.meters);
+  saveBest(game.best);
   if (escaped) {
     game.score += SCORE.escapeBonus;
     audio.fanfare();

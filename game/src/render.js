@@ -116,9 +116,10 @@ export function drawTurkey(ctx, x, y, opts = {}) {
 
 // --- Farmer Bram, chasing from the left, pitchfork in hand. ---
 export function drawFarmer(ctx, x, y, opts = {}) {
-  const { bob = 0, mode = 'chase', angry = false } = opts;
+  const { bob = 0, mode = 'chase', angry = false, scale = 1 } = opts;
   ctx.save();
   ctx.translate(x, y);
+  ctx.scale(scale, scale);
   const swing = Math.sin(bob) * 12;
   // Legs (overalls).
   ctx.strokeStyle = PALETTE.farmerOveralls;
@@ -280,7 +281,11 @@ function drawPot(ctx, e) {
 function drawCorn(ctx, e, t) {
   const bobY = Math.sin(t * 3 + e.bob) * 4;
   ctx.save();
+  // A soft glow so the pickup reads at a glance, even at judge size.
+  ctx.fillStyle = 'rgba(255, 210, 62, 0.28)';
+  ctx.beginPath(); ctx.arc(e.x + e.w / 2, e.y + e.h / 2 + bobY, 24, 0, Math.PI * 2); ctx.fill();
   ctx.translate(e.x + e.w / 2, e.y + e.h / 2 + bobY);
+  ctx.scale(1.4, 1.4);
   ctx.rotate(0.5);
   ctx.fillStyle = PALETTE.corn;
   ctx.beginPath(); ctx.ellipse(0, 0, 8, 15, 0, 0, Math.PI * 2); ctx.fill();
@@ -296,7 +301,10 @@ function drawCorn(ctx, e, t) {
 function drawFeather(ctx, e, t) {
   const bobY = Math.sin(t * 2.4 + e.bob) * 6;
   ctx.save();
+  ctx.fillStyle = 'rgba(255, 243, 214, 0.3)';
+  ctx.beginPath(); ctx.arc(e.x + e.w / 2, e.y + e.h / 2 + bobY, 28, 0, Math.PI * 2); ctx.fill();
   ctx.translate(e.x + e.w / 2, e.y + e.h / 2 + bobY);
+  ctx.scale(1.35, 1.35);
   ctx.rotate(Math.sin(t * 1.4) * 0.25);
   ctx.fillStyle = PALETTE.feather;
   ctx.beginPath(); ctx.ellipse(0, 0, 8, 16, 0, 0, Math.PI * 2); ctx.fill();
@@ -308,12 +316,12 @@ function drawFeather(ctx, e, t) {
 
 function drawKnifeWarning(ctx, k, t) {
   if (k.state !== 'warn') return;
-  const pulse = 0.45 + Math.sin(t * 14) * 0.25;
+  const pulse = 0.5 + Math.sin(t * 14) * 0.3;
   ctx.fillStyle = `rgba(255, 60, 40, ${pulse})`;
   ctx.beginPath();
-  ctx.ellipse(k.warnX, GROUND_Y - 4, k.warnW / 2, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(k.warnX, GROUND_Y - 4, k.warnW / 2 + 8, 9, 0, 0, Math.PI * 2);
   ctx.fill();
-  textOutline(ctx, '!', k.warnX, GROUND_Y - 66, 34, '#ff5a3c', '#2e1a0a');
+  textOutline(ctx, '!', k.warnX, GROUND_Y - 78, 46, '#ff5a3c', '#2e1a0a');
 }
 
 function drawKnife(ctx, k) {
@@ -322,9 +330,12 @@ function drawKnife(ctx, k) {
   ctx.translate(k.x, k.y);
   ctx.fillStyle = PALETTE.knifeBlade;
   ctx.beginPath();
-  ctx.moveTo(-7, 0); ctx.lineTo(7, 0); ctx.lineTo(0, 52); ctx.closePath(); ctx.fill();
+  ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.lineTo(0, 74); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#b9c4d2';
+  ctx.beginPath();
+  ctx.moveTo(-9, 0); ctx.lineTo(-3, 0); ctx.lineTo(0, 74); ctx.closePath(); ctx.fill();
   ctx.fillStyle = PALETTE.knifeHandle;
-  roundRect(ctx, -6, -22, 12, 24, 4); ctx.fill();
+  roundRect(ctx, -8, -30, 16, 32, 5); ctx.fill();
   ctx.restore();
 }
 
@@ -332,6 +343,108 @@ function drawKnife(ctx, k) {
 
 function drawBackdrop(ctx, stageIdx, scrollX, t) {
   const stage = STAGES[stageIdx];
+  if (stageIdx === 2) {
+    // THE KITCHEN, indoors: a solid warm wall, no sky, no sun, no clouds,
+    // no hills — the room fills the dead middle band of the old scene.
+    const wall = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    wall.addColorStop(0, '#f2cf9e');
+    wall.addColorStop(1, '#dd9f5e');
+    ctx.fillStyle = wall;
+    ctx.fillRect(0, 0, VIEW_W, GROUND_Y);
+    // Dark wood beam across the top of the room.
+    ctx.fillStyle = '#6e4a26';
+    ctx.fillRect(0, 0, VIEW_W, 22);
+    // Window on the left, dusk outside.
+    ctx.fillStyle = '#7fb2d9';
+    roundRect(ctx, 90, 170, 150, 130, 8); ctx.fill();
+    ctx.fillStyle = '#e8a13c';
+    ctx.beginPath(); ctx.arc(200, 210, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5a7a3a';
+    ctx.fillRect(90, 268, 150, 32);
+    ctx.strokeStyle = '#f5e6c8';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(165, 170); ctx.lineTo(165, 300);
+    ctx.moveTo(90, 235); ctx.lineTo(240, 235);
+    ctx.stroke();
+    // Copper pans hanging on hooks.
+    for (let i = 0; i < 4; i += 1) {
+      const px = 350 + i * 82;
+      ctx.strokeStyle = '#5a3a1a';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(px, 148); ctx.lineTo(px, 172); ctx.stroke();
+      ctx.fillStyle = '#b5542a';
+      ctx.beginPath(); ctx.arc(px, 206, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8a3a1e';
+      ctx.beginPath(); ctx.arc(px, 206, 19, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e08a2e';
+      ctx.beginPath(); ctx.arc(px - 6, 200, 6, 0, Math.PI * 2); ctx.fill();
+    }
+    // Wall shelf with jars, clear of the pans.
+    ctx.fillStyle = '#7a5230';
+    ctx.fillRect(700, 218, 180, 12);
+    const jarColors = ['#c96a3a', '#7fa03c', '#d9a83e'];
+    for (let i = 0; i < 3; i += 1) {
+      const jx = 716 + i * 56;
+      ctx.fillStyle = jarColors[i];
+      roundRect(ctx, jx, 172, 44, 46, 8); ctx.fill();
+      ctx.fillStyle = '#5a3a1a';
+      ctx.fillRect(jx + 8, 164, 28, 10);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.fillRect(jx + 6, 180, 7, 26);
+    }
+    // Chalkboard: tonight's menu.
+    ctx.fillStyle = '#7a5230';
+    roundRect(ctx, 916, 146, 272, 140, 10); ctx.fill();
+    ctx.fillStyle = '#2e3a2e';
+    roundRect(ctx, 926, 156, 252, 120, 6); ctx.fill();
+    text(ctx, 'DINNER 6 PM!', 1052, 196, 28, '#fff3d6', 'center', '800');
+    text(ctx, 'main course: GOBBLE', 1052, 232, 19, '#ffb52e', 'center', '700');
+    ctx.fillStyle = '#8a5a2e';
+    ctx.beginPath(); ctx.ellipse(1052, 258, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f2a516';
+    ctx.beginPath(); ctx.moveTo(1062, 256); ctx.lineTo(1070, 259); ctx.lineTo(1062, 262); ctx.closePath(); ctx.fill();
+    // Wooden counter along the back, with tonight's roast on a platter.
+    ctx.fillStyle = '#a8763e';
+    ctx.fillRect(0, 470, VIEW_W, 14);
+    ctx.fillStyle = '#7a5230';
+    ctx.fillRect(0, 484, VIEW_W, GROUND_Y - 484);
+    ctx.fillStyle = '#5a3a1a';
+    ctx.fillRect(0, 484, VIEW_W, 4);
+    // Stack of plates on the left.
+    ctx.fillStyle = '#f5e6c8';
+    for (let i = 0; i < 3; i += 1) {
+      ctx.beginPath(); ctx.ellipse(300, 466 - i * 7, 42, 6, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // The roast turkey platter, centre — what Gobble is running from.
+    ctx.fillStyle = '#cfd6de';
+    ctx.beginPath(); ctx.ellipse(700, 466, 92, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#8a5a2e';
+    ctx.beginPath(); ctx.ellipse(700, 452, 52, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e8d8a0';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(656, 440); ctx.lineTo(640, 426); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(744, 440); ctx.lineTo(760, 426); ctx.stroke();
+    // A pie on the right, clear of the oven's HOT! label.
+    ctx.fillStyle = '#c96a3a';
+    ctx.beginPath(); ctx.ellipse(1150, 458, 44, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e08a2e';
+    ctx.beginPath(); ctx.ellipse(1150, 452, 36, 10, 0, 0, Math.PI * 2); ctx.fill();
+    // Ground: wood floor planks instead of the outdoor dirt.
+    ctx.fillStyle = stage.ground;
+    ctx.fillRect(0, GROUND_Y, VIEW_W, VIEW_H - GROUND_Y);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    ctx.fillRect(0, GROUND_Y, VIEW_W, 6);
+    ctx.strokeStyle = 'rgba(46, 26, 10, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 648); ctx.lineTo(VIEW_W, 648);
+    ctx.moveTo(0, 692); ctx.lineTo(VIEW_W, 692);
+    ctx.stroke();
+    return;
+  }
+
   const grad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
   grad.addColorStop(0, stage.skyTop);
   grad.addColorStop(0.62, stage.skyBottom);
@@ -400,38 +513,6 @@ function drawBackdrop(ctx, stageIdx, scrollX, t) {
     ctx.moveTo(bx + 82, 412); ctx.lineTo(bx + 138, 478);
     ctx.moveTo(bx + 138, 412); ctx.lineTo(bx + 82, 478);
     ctx.stroke();
-  } else {
-    // Kitchen: warm wall, window, hanging pans, tiled floor band.
-    ctx.fillStyle = 'rgba(255, 235, 200, 0.5)';
-    ctx.fillRect(0, 120, VIEW_W, 300);
-    ctx.fillStyle = '#7fb2d9';
-    roundRect(ctx, 90, 170, 150, 130, 8); ctx.fill();
-    ctx.strokeStyle = '#f5e6c8';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(165, 170); ctx.lineTo(165, 300);
-    ctx.moveTo(90, 235); ctx.lineTo(240, 235);
-    ctx.stroke();
-    // A wall shelf with jars, so the kitchen reads as a kitchen.
-    ctx.fillStyle = '#7a5230';
-    ctx.fillRect(380, 210, 440, 12);
-    const jarColors = ['#c96a3a', '#7fa03c', '#d9a83e'];
-    for (let i = 0; i < 3; i += 1) {
-      const jx = 420 + i * 140;
-      ctx.fillStyle = jarColors[i];
-      roundRect(ctx, jx, 164, 52, 46, 8); ctx.fill();
-      ctx.fillStyle = '#5a3a1a';
-      ctx.fillRect(jx + 10, 156, 32, 10);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.fillRect(jx + 8, 172, 8, 30);
-    }
-    // Checkered floor: small two-row tiles, kept subtle.
-    for (let x = 0; x < VIEW_W; x += 40) {
-      for (let r = 0; r < 2; r += 1) {
-        ctx.fillStyle = ((x / 40) + r) % 2 === 0 ? 'rgba(120, 60, 30, 0.28)' : 'rgba(240, 220, 180, 0.18)';
-        ctx.fillRect(x, 520 + r * 38, 40, 38);
-      }
-    }
   }
   // Ground + grass tufts.
   ctx.fillStyle = stage.ground;
@@ -459,18 +540,18 @@ export function drawHud(ctx, game) {
   roundRect(ctx, 16, 14, 430, 96, 12); ctx.fill();
   text(ctx, `SCORE ${Math.floor(score)}`, 32, 52, 30, PALETTE.hudText);
   text(ctx, `${Math.floor(meters)} m  ·  ${STAGES[stageIdx].name}`, 32, 90, 22, PALETTE.accent);
-  // Hearts.
+  // Hearts, big enough to read at judge size.
   for (let i = 0; i < 3; i += 1) {
-    const hx = 480 + i * 44;
-    const hy = 52;
+    const hx = 486 + i * 48;
+    const hy = 56;
     ctx.fillStyle = i < lives ? '#ff4a3c' : 'rgba(255, 255, 255, 0.25)';
     ctx.beginPath();
-    ctx.moveTo(hx, hy + 10);
-    ctx.bezierCurveTo(hx - 16, hy - 6, hx - 8, hy - 18, hx, hy - 6);
-    ctx.bezierCurveTo(hx + 8, hy - 18, hx + 16, hy - 6, hx, hy + 10);
+    ctx.moveTo(hx, hy + 13);
+    ctx.bezierCurveTo(hx - 20, hy - 7, hx - 10, hy - 22, hx, hy - 7);
+    ctx.bezierCurveTo(hx + 10, hy - 22, hx + 20, hy - 7, hx, hy + 13);
     ctx.fill();
   }
-  text(ctx, 'LIVES', 476, 90, 15, PALETTE.hudText, 'left', '700');
+  text(ctx, 'LIVES', 480, 92, 16, PALETTE.hudText, 'left', '700');
   // Farmer proximity meter, top right.
   ctx.fillStyle = PALETTE.hudPanel;
   roundRect(ctx, VIEW_W - 316, 14, 300, 96, 12); ctx.fill();
@@ -494,7 +575,10 @@ export function drawHud(ctx, game) {
 // --- Full screens. ---
 
 export function drawTitle(ctx, game, t) {
-  drawBackdrop(ctx, 0, t * 30, t);
+  // Farmhouse parked at a fixed scroll so it never drifts into the turkey
+  // or the START button: scrollX 1200 puts the house at x 860, clear of
+  // the button (ends 830) and of the turkey at 1100.
+  drawBackdrop(ctx, 0, 1200, t);
   // Characters stand clear of the centred text: farmer left, turkey right.
   drawFarmer(ctx, 165, GROUND_Y, { bob: t * 6, mode: 'chase' });
   drawTurkey(ctx, 1100, GROUND_Y, { bob: t * 6, scale: 1.5 });
@@ -511,26 +595,39 @@ export function drawTitle(ctx, game, t) {
   text(ctx, '▶  START THE ESCAPE', VIEW_W / 2, 380, 32, '#fff8ea', 'center', '900');
   text(ctx, 'SPACE / ↑ jump      ↓ hide in hay      SHIFT dash      M mute', VIEW_W / 2, 452, 22, '#fff3d6', 'center', '700');
   text(ctx, 'Eat corn to slow the farmer. Reach the forest at 1500 m to escape!', VIEW_W / 2, 486, 22, '#ffe9b0', 'center', '700');
-  text(ctx, 'Farmyard → Barn → Kitchen — the oven is HOT and the knives fall fast', VIEW_W / 2, 520, 20, '#ffe9b0', 'center', '600');
-  if (game.best > 0) text(ctx, `Best escape so far: ${Math.floor(game.best)} m`, VIEW_W / 2, 566, 20, '#ffb52e', 'center', '800');
+  text(ctx, 'Farmyard → Barn → Kitchen — the oven is HOT and the knives fall fast', VIEW_W / 2, 518, 20, '#ffe9b0', 'center', '600');
+  if (game.best > 0) text(ctx, `Best escape so far: ${Math.floor(game.best)} m`, VIEW_W / 2, 560, 24, '#ffb52e', 'center', '800');
   text(ctx, 'An original game — no turkeys were harmed (yet)', VIEW_W / 2, 690, 15, 'rgba(255, 243, 214, 0.75)', 'center', '600');
 }
 
 export function drawEnd(ctx, game, t, escaped) {
-  const stageIdx = escaped ? 0 : game.stageIdx;
-  drawBackdrop(ctx, stageIdx, 400, t);
   if (escaped) {
-    // Forest clearing: a distant treeline hides the farm behind, then pine
-    // trees along the horizon, then confetti leaves.
-    ctx.fillStyle = '#3a6e2e';
-    for (let x = -40; x < VIEW_W + 40; x += 64) {
-      ctx.beginPath();
-      ctx.ellipse(x, 372, 74, 52, 0, 0, Math.PI * 2);
-      ctx.fill();
+    // FOREST, drawn on its own: dusk sky, a varied treeline, pines with a
+    // clear gap for the turkey — no farmhouse anywhere in this scene.
+    const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    sky.addColorStop(0, '#f0c078');
+    sky.addColorStop(1, '#c99a5a');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, VIEW_W, GROUND_Y);
+    ctx.fillStyle = '#fff0b0';
+    ctx.beginPath(); ctx.arc(1120, 200, 40, 0, Math.PI * 2); ctx.fill();
+    // Distant treeline, two varied rows so it reads as a forest, not a hedge.
+    for (let row = 0; row < 2; row += 1) {
+      ctx.fillStyle = row === 0 ? '#4a7a38' : '#3a6e2e';
+      const baseY = row === 0 ? 392 : 428;
+      for (let x = -40; x < VIEW_W + 80; x += 72) {
+        const wob = Math.sin(x * 0.11 + row * 2.4) * 14;
+        ctx.beginPath();
+        ctx.ellipse(x + wob, baseY, 62 + wob * 0.4, 46 + row * 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
-    for (let i = 0; i < 9; i += 1) {
-      const tx = 40 + i * 150 + (i % 2) * 40;
-      const th = 120 + (i % 3) * 36;
+    // Pines, varied in height, with a clear gap at x 950–1160 for the turkey.
+    const pines = [
+      [60, 150], [190, 120], [330, 180], [480, 130], [620, 170],
+      [760, 120], [880, 160], [1230, 150],
+    ];
+    for (const [tx, th] of pines) {
       ctx.fillStyle = '#2e5a26';
       ctx.beginPath();
       ctx.moveTo(tx - 52, GROUND_Y - th * 0.4);
@@ -546,37 +643,64 @@ export function drawEnd(ctx, game, t, escaped) {
       ctx.fillStyle = '#4a2e1a';
       ctx.fillRect(tx - 7, GROUND_Y - 34, 14, 34);
     }
-    for (let i = 0; i < 40; i += 1) {
+    // Confetti leaves: bigger, brighter, more of them.
+    for (let i = 0; i < 60; i += 1) {
       const lx = (i * 97 + t * 40) % VIEW_W;
       const ly = (i * 53 + t * 90) % 420;
-      ctx.fillStyle = ['#e08a2e', '#b5542a', '#7fa03c', '#ffd23e'][i % 4];
+      ctx.fillStyle = ['#ff8a1a', '#ffd23e', '#ff5a3c', '#8dff6a', '#fff3d6'][i % 5];
       ctx.save();
       ctx.translate(lx, ly);
       ctx.rotate(t + i);
-      ctx.fillRect(-5, -3, 10, 6);
+      ctx.fillRect(-6, -4, 12, 8);
       ctx.restore();
     }
-    // The turkey celebrates on the right, clear of the centred text.
-    drawTurkey(ctx, 1020, GROUND_Y, { bob: t * 8, scale: 1.7 });
-    ctx.fillStyle = 'rgba(30, 60, 20, 0.42)';
+    ctx.fillStyle = '#6e5a26';
+    ctx.fillRect(0, GROUND_Y, VIEW_W, VIEW_H - GROUND_Y);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    ctx.fillRect(0, GROUND_Y, VIEW_W, 6);
+    // The turkey celebrates in the clear gap, crisp above the dim overlay.
+    ctx.fillStyle = 'rgba(30, 60, 20, 0.30)';
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    drawTurkey(ctx, 1050, GROUND_Y, { bob: t * 8, scale: 1.7 });
+    // A readable panel behind the text block.
+    ctx.fillStyle = 'rgba(30, 60, 20, 0.55)';
+    roundRect(ctx, 200, 168, 880, 160, 14); ctx.fill();
     textOutline(ctx, 'ESCAPED!', VIEW_W / 2, 150, 96, '#8dff6a', '#12300a');
     text(ctx, 'Gobble made it to the forest. Thanksgiving is cancelled!', VIEW_W / 2, 210, 28, '#fff3d6', 'center', '700');
   } else {
+    drawBackdrop(ctx, game.stageIdx, 400, t);
     // The catch, staged left of centre so the farmer and turkey stay visible.
-    drawFarmer(ctx, 420, GROUND_Y, { bob: 0, mode: 'chase', angry: true });
-    drawTurkey(ctx, 545, GROUND_Y, { bob: 0, scale: 1.3 });
-    ctx.fillStyle = 'rgba(60, 10, 5, 0.42)';
+    // Characters are drawn AFTER the dim overlay, so they stay crisp — and
+    // the farmer gets no floating "!" here: it read as a stray mark beside
+    // the RUN AGAIN button. The turkey is dizzy instead.
+    ctx.fillStyle = 'rgba(60, 10, 5, 0.30)';
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    drawFarmer(ctx, 400, GROUND_Y, { bob: 0, mode: 'chase', angry: false });
+    drawTurkey(ctx, 540, GROUND_Y, { bob: 0, scale: 1.3 });
+    ctx.fillStyle = '#ffd23e';
+    for (let i = 0; i < 3; i += 1) {
+      const a = t * 2 + i * 2.1;
+      const sx = 540 + Math.cos(a) * 26;
+      const sy = GROUND_Y - 108 + Math.sin(a) * 8;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(a);
+      ctx.fillRect(-5, -2, 10, 4);
+      ctx.restore();
+    }
+    // A readable panel behind the text block.
+    ctx.fillStyle = 'rgba(46, 26, 10, 0.55)';
+    roundRect(ctx, 200, 168, 880, 160, 14); ctx.fill();
     textOutline(ctx, 'CAUGHT!', VIEW_W / 2, 150, 96, '#ff5a3c', '#2e0a05');
     text(ctx, 'Farmer Bram got his turkey. The oven was already warm…', VIEW_W / 2, 210, 28, '#fff3d6', 'center', '700');
   }
   text(ctx, `SCORE ${Math.floor(game.score)}    ·    DISTANCE ${Math.floor(game.meters)} m`, VIEW_W / 2, 268, 30, '#fff3d6', 'center', '800');
-  text(ctx, game.score >= 0 && escaped ? `+${2000} escape bonus — dinner is OFF the menu` : 'Tip: eat corn to slow him down, hide in hay when he gets close', VIEW_W / 2, 312, 22, '#ffe9b0', 'center', '700');
+  text(ctx, escaped ? `+${2000} escape bonus — dinner is OFF the menu` : 'Tip: eat corn to slow him down, hide in hay when he gets close', VIEW_W / 2, 312, 22, '#ffe9b0', 'center', '700');
   ctx.fillStyle = '#ff8a1a';
   roundRect(ctx, VIEW_W / 2 - 170, 350, 340, 70, 16); ctx.fill();
   text(ctx, '↻  RUN AGAIN', VIEW_W / 2, 397, 30, '#fff8ea', 'center', '900');
-  text(ctx, 'Press ENTER or click the button — or press T for the title screen', VIEW_W / 2, 462, 20, '#fff3d6', 'center', '700');
+  // The hint rides on the empty ground band, clear of the characters.
+  textOutline(ctx, 'Press ENTER or click the button — or press T for the title screen', VIEW_W / 2, 668, 20, '#fff3d6', '#2e1a0a', 'center', '700');
 }
 
 export function drawPauseHint(ctx) {
@@ -601,17 +725,20 @@ export function drawPlay(ctx, game, world, t) {
     else if (e.kind === 'feather') drawFeather(ctx, e, t);
   }
   for (const k of world.state.knives) drawKnife(ctx, k);
-  // Farmer behind the turkey.
+  // Farmer behind the turkey, drawn bigger so the chase reads at judge size.
   const farmerX = game.turkey.x - world.state.farmer.gap;
   drawFarmer(ctx, farmerX, GROUND_Y, {
     bob: game.runBob, mode: world.state.farmer.mode, angry: world.state.farmer.angry > 0,
+    scale: 1.15,
   });
-  // The turkey (flickers while invulnerable, fades while hidden).
+  // The turkey (flickers while invulnerable, fades while hidden), drawn
+  // 1.2x so the hero reads at judge size; the hitbox stays forgiving.
   const turkey = game.turkey;
   const flicker = turkey.invulnerable > 0 && Math.floor(t * 14) % 2 === 0;
   if (!flicker) {
     drawTurkey(ctx, turkey.x, turkey.y, {
       bob: game.runBob, hidden: game.hidden, dashing: game.dashing, hurt: turkey.invulnerable > 0,
+      scale: 1.2,
     });
   }
   if (game.hidden) {

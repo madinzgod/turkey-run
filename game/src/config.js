@@ -12,8 +12,11 @@ export const TURKEY = {
   x: 300,
   w: 86,
   h: 74,
-  jumpVelocity: -880,
-  gravity: 2600,
+  jumpVelocity: -950,
+  gravity: 2400, // airtime 0.79 s, apex 188 px: a fence (54 px wide) needs
+  // 0.73 s of horizontal clearance at stage-0 speed, so the old jump
+  // (0.68 s) could never clear it, however well timed. The stronger jump
+  // opens a real timing window (fence: 51–114 px, oven: 84–119 px).
   dashSpeed: 620,
   dashTime: 0.35,
   dashCooldown: 1.6,
@@ -24,11 +27,21 @@ export const TURKEY = {
 export const FARMER = {
   startGap: 210, // pixels behind the turkey when the run begins
   catchGap: 34, // farmer this close to the turkey means caught
-  stumbleGain: 96, // pixels the farmer gains when the turkey trips
+  stumbleGain: 50, // pixels the farmer gains when the turkey trips
   cornPushback: 14, // pixels the farmer loses per corn cob eaten
   featherPushback: 46,
   dashPushback: 52,
-  baseSpeed: 238,
+  // Chase: the farmer hunts toward a stalking distance, not a fixed speed.
+  // He closes fast when far behind and eases off when close, so a clean
+  // run holds a tense ~100 px gap instead of drifting away to 150+ px.
+  targetGap: 100, // stalking distance in the farmyard
+  targetTighten: 8, // px tighter per stage (the kitchen is the most dangerous)
+  closeRate: 0.55, // per second, fraction of the overshoot closed
+  recoverRate: 0.12, // per second, how slowly he falls back after a stumble
+  // (A lunge rule was tried here and removed: the recovery pushes the gap
+  // back above 55 px in under a second, so a lunge delay could never be
+  // reached in real play — dead code. The catch threat is the stumble
+  // surge plus the hard catch at catchGap, both measured, not asserted.)
 };
 
 // Distance (metres) where each stage begins. Stage 0 farmyard, 1 barn, 2 kitchen.

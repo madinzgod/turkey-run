@@ -170,15 +170,19 @@ export function createWorld(seed) {
         if (f.searchT <= 0) f.mode = 'chase';
         return 'hunting';
       }
-      // Chase: he closes in steadily, faster the closer he gets. The
-      // turkey's own speed holds him off, but only just: clean running
-      // settles near a 150 px gap, and every stumble lets him surge.
-      const closeness = 1 - Math.min(1, f.gap / FARMER.startGap);
-      const speed = FARMER.baseSpeed * (0.55 + closeness * 0.9) + turkey.stage * 26;
-      f.gap -= speed * dt * 0.38;
+      // Chase: the farmer hunts toward a stalking distance. He closes
+      // fast when far behind and eases off when close, so a clean run
+      // holds a tense ~100 px gap and he is always felt, not only after
+      // a stumble. After a stumble he recovers slowly, so the player
+      // must earn the gap back with corn and dashes.
+      const targetGap = FARMER.targetGap - turkey.stage * FARMER.targetTighten;
+      if (f.gap > targetGap) {
+        f.gap -= (f.gap - targetGap) * FARMER.closeRate * dt;
+      } else {
+        f.gap += (targetGap - f.gap) * FARMER.recoverRate * dt;
+      }
       if (dashing) f.gap += FARMER.dashPushback * dt * 2.2;
-      // The turkey's own speed keeps him at bay while it runs well.
-      f.gap += turkey.speed * dt * 0.26;
+      f.angry = f.gap < 70 ? 1 : 0;
       f.gap = Math.max(18, Math.min(FARMER.startGap + 60, f.gap));
       if (f.gap <= FARMER.catchGap) return 'caught';
       return 'hunting';

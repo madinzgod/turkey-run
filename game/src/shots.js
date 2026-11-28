@@ -1,0 +1,83 @@
+// Gobble's Great Escape — staged screenshots.
+// One job: given ?shot=start|play|caught|escaped, put the game into one
+// fixed, good-looking state using the game's own objects, so the screenshots
+// are real renders of the game's code with a reproducible seed.
+
+import { GROUND_Y, STAGES } from './config.js';
+import { stageIndexFor } from './world.js';
+
+function seedWorld(world, seedValue, meters, stageIdx) {
+  world.reset(seedValue);
+  // Pre-scroll the world so obstacles and pickups are already on screen.
+  world.scroll(700, meters);
+  world.state.farmer.gap = stageIdx === 2 ? 78 : 120;
+  world.state.farmer.mode = 'chase';
+}
+
+function placeCornRow(world, x, y) {
+  for (let i = 0; i < 3; i += 1) {
+    world.state.entities.push({
+      kind: 'corn', x: x + i * 46, y, w: 30, h: 30, passed: false, bob: i,
+    });
+  }
+}
+
+export function applyShot(name, game, world) {
+  if (name === 'start') {
+    game.screen = 'title';
+    game.best = 842;
+    return;
+  }
+  if (name === 'play') {
+    // Mid-run in the kitchen: the oven glows, a knife is falling, the
+    // farmer is close behind — the cover must show the named hazards.
+    game.screen = 'play';
+    game.meters = 1180;
+    game.score = 9840;
+    game.lives = 3;
+    game.stageIdx = 2;
+    game.stageBanner = 0;
+    game.scrollX = 1180 * 22;
+    game.runBob = 2.1;
+    game.turkey.y = GROUND_Y; // running on the ground, mid-stride
+    game.turkey.onGround = true;
+    game.turkey.vy = 0;
+    game.turkey.speed = STAGES[2].speed;
+    seedWorld(world, 77, 1180, 2);
+    // Farmer close, but not covering the turkey: both must read at a glance.
+    world.state.farmer.gap = 132;
+    world.state.entities.push(
+      { kind: 'oven', x: 980, y: GROUND_Y - 118, w: 96, h: 118, passed: false },
+      { kind: 'pot', x: 1140, y: GROUND_Y - 52, w: 62, h: 52, passed: false },
+    );
+    placeCornRow(world, 620, GROUND_Y - 90);
+    world.state.entities.push(
+      { kind: 'feather', x: 760, y: GROUND_Y - 170, w: 34, h: 34, passed: false, bob: 1 },
+    );
+    // A carving knife already falling, right ahead of the turkey.
+    world.state.knives.push({
+      x: 700, y: 260, vy: 420, state: 'fall', t: 1, warnX: 700, warnW: 46,
+    });
+    return;
+  }
+  if (name === 'caught') {
+    game.screen = 'caught';
+    game.meters = 1187;
+    game.score = 9420;
+    game.lives = 0;
+    game.stageIdx = 2;
+    game.best = 1187;
+    return;
+  }
+  if (name === 'escaped') {
+    game.screen = 'escaped';
+    game.meters = 1500;
+    game.score = 18460;
+    game.lives = 2;
+    game.stageIdx = 2;
+    game.best = 1500;
+    return;
+  }
+  // Unknown shot name: fall back to the title screen.
+  game.screen = 'title';
+}

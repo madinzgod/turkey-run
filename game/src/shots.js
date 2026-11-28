@@ -45,7 +45,9 @@ export function applyShot(name, game, world) {
     game.turkey.speed = STAGES[2].speed;
     seedWorld(world, 77, 1180, 2);
     // Farmer close, but not covering the turkey: both must read at a glance.
-    world.state.farmer.gap = 92;
+    // V3: gap 92 → 140, so the turkey's tail fan clears the farmer's body
+    // (at 92 the tail sat over his legs and the two read as one blob).
+    world.state.farmer.gap = 140;
     world.state.entities.push(
       { kind: 'oven', x: 980, y: GROUND_Y - 118, w: 96, h: 118, passed: false },
       { kind: 'pot', x: 1140, y: GROUND_Y - 52, w: 62, h: 52, passed: false },

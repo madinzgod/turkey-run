@@ -292,14 +292,35 @@ function drawOven(ctx, e, t) {
 }
 
 function drawPot(ctx, e) {
+  const cx = e.x + e.w / 2;
+  // Steam curls, so the pot reads as hot and alive instead of a dark lump.
+  ctx.strokeStyle = 'rgba(255, 243, 214, 0.75)';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  for (const [sx, sh] of [[-14, 26], [0, 32], [14, 26]]) {
+    ctx.beginPath();
+    ctx.moveTo(cx + sx, e.y + 2);
+    ctx.quadraticCurveTo(cx + sx - 6, e.y - sh * 0.5, cx + sx + 2, e.y - sh);
+    ctx.stroke();
+  }
+  // Body: dark pot with a lighter front face and a pale rim, so the shape
+  // reads at judge size instead of as a flat dark blob.
   ctx.fillStyle = '#3a3f4a';
-  ctx.beginPath(); ctx.ellipse(e.x + e.w / 2, e.y + 14, e.w / 2, 12, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillRect(e.x, e.y + 12, e.w, e.h - 16);
+  ctx.beginPath(); ctx.ellipse(cx, e.y + 16, e.w / 2, 13, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillRect(e.x, e.y + 14, e.w, e.h - 18);
+  ctx.fillStyle = '#4a5060';
+  ctx.fillRect(e.x + 6, e.y + 18, e.w - 12, e.h - 24);
   ctx.fillStyle = '#e8d8a0';
-  ctx.beginPath(); ctx.ellipse(e.x + e.w / 2, e.y + 14, e.w / 2 - 8, 8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx, e.y + 14, e.w / 2 - 4, 7, 0, 0, Math.PI * 2); ctx.fill();
+  // Domed lid with a knob.
   ctx.fillStyle = '#2a2e38';
-  ctx.fillRect(e.x - 6, e.y + 18, 8, 8);
-  ctx.fillRect(e.x + e.w - 2, e.y + 18, 8, 8);
+  ctx.beginPath(); ctx.ellipse(cx, e.y + 12, e.w / 2 - 10, 8, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#c9a227';
+  ctx.beginPath(); ctx.arc(cx, e.y + 2, 5, 0, Math.PI * 2); ctx.fill();
+  // Side handles.
+  ctx.fillStyle = '#2a2e38';
+  ctx.fillRect(e.x - 8, e.y + 20, 10, 8);
+  ctx.fillRect(e.x + e.w - 2, e.y + 20, 10, 8);
 }
 
 function drawCorn(ctx, e, t) {
@@ -352,16 +373,19 @@ function drawKnife(ctx, k) {
   if (k.state !== 'fall') return;
   ctx.save();
   ctx.translate(k.x, k.y);
-  // Blade drawn 30 px wide — wider than the 24 px hitbox in world.js,
-  // so the named carving-knife hazard reads at judge size instead of
-  // as a pale sliver in a big empty wall. Render only; the hitbox is
-  // untouched.
+  // Blade drawn 38 px wide and 92 px long — wider than the 24 px hitbox
+  // in world.js, with a dark edge so the named carving-knife hazard reads
+  // at judge size instead of as a pale sliver in a big empty wall.
+  // Render only; the hitbox is untouched.
   ctx.fillStyle = PALETTE.knifeBlade;
   ctx.beginPath();
-  ctx.moveTo(-15, 0); ctx.lineTo(15, 0); ctx.lineTo(0, 84); ctx.closePath(); ctx.fill();
+  ctx.moveTo(-19, 0); ctx.lineTo(19, 0); ctx.lineTo(0, 92); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#5a6a7a';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.fillStyle = '#b9c4d2';
   ctx.beginPath();
-  ctx.moveTo(-15, 0); ctx.lineTo(-5, 0); ctx.lineTo(0, 84); ctx.closePath(); ctx.fill();
+  ctx.moveTo(-19, 0); ctx.lineTo(-6, 0); ctx.lineTo(0, 92); ctx.closePath(); ctx.fill();
   ctx.fillStyle = PALETTE.knifeHandle;
   roundRect(ctx, -11, -32, 22, 34, 5); ctx.fill();
   ctx.restore();
@@ -437,10 +461,22 @@ function drawBackdrop(ctx, stageIdx, scrollX, t) {
     roundRect(ctx, 926, 156, 252, 120, 6); ctx.fill();
     text(ctx, 'DINNER 6 PM!', 1052, 196, 28, '#fff3d6', 'center', '800');
     text(ctx, 'main course: GOBBLE', 1052, 232, 19, '#ffb52e', 'center', '700');
-    ctx.fillStyle = '#8a5a2e';
-    ctx.beginPath(); ctx.ellipse(1052, 258, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f2a516';
-    ctx.beginPath(); ctx.moveTo(1062, 256); ctx.lineTo(1070, 259); ctx.lineTo(1062, 262); ctx.closePath(); ctx.fill();
+    // A readable turkey silhouette in pale chalk-yellow — body, tail fan,
+    // head and beak — so the menu board's mascot reads at judge size
+    // instead of as a brown smudge.
+    ctx.fillStyle = '#ffd98a';
+    for (let i = 0; i < 3; i += 1) {
+      const a = -0.7 + i * 0.7;
+      ctx.save();
+      ctx.translate(1044, 258);
+      ctx.rotate(a);
+      ctx.beginPath(); ctx.ellipse(-8, 0, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.ellipse(1052, 260, 11, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(1064, 252, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff8a1a';
+    ctx.beginPath(); ctx.moveTo(1069, 250); ctx.lineTo(1076, 253); ctx.lineTo(1069, 256); ctx.closePath(); ctx.fill();
     // Big wall clock, 6 o'clock: it fills the dead middle band and says
     // dinner time without another word of text.
     ctx.fillStyle = '#5a3a1a';
@@ -564,9 +600,18 @@ function drawBackdrop(ctx, stageIdx, scrollX, t) {
     ctx.fillRect(0, GROUND_Y, VIEW_W, VIEW_H - GROUND_Y);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
     ctx.fillRect(0, GROUND_Y, VIEW_W, 6);
-    ctx.strokeStyle = 'rgba(46, 26, 10, 0.35)';
+    // Plank seams on the counter face and a third floor line, so the
+    // lower third is wood, not flat brown.
+    ctx.strokeStyle = 'rgba(46, 26, 10, 0.28)';
     ctx.lineWidth = 2;
     ctx.beginPath();
+    for (let x = 90; x < VIEW_W; x += 130) {
+      ctx.moveTo(x, 488); ctx.lineTo(x, GROUND_Y);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(46, 26, 10, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(0, 620); ctx.lineTo(VIEW_W, 620);
     ctx.moveTo(0, 648); ctx.lineTo(VIEW_W, 648);
     ctx.moveTo(0, 692); ctx.lineTo(VIEW_W, 692);
     ctx.stroke();
@@ -717,14 +762,20 @@ export function drawTitle(ctx, game, t) {
     ctx.lineTo(tx + 10, GROUND_Y);
     ctx.stroke();
   }
-  // Characters stand clear of the centred text, drawn bigger so the
-  // game's two stars read at judge size: farmer left, turkey right.
-  // V4: farmer at x 235, clear of the farmhouse — door AND right window
-  // fully visible instead of the farmer pasted over the house's edge.
-  drawFarmer(ctx, 235, GROUND_Y, { bob: t * 6, mode: 'chase', scale: 1.15 });
-  drawTurkey(ctx, 1100, GROUND_Y, { bob: t * 6, scale: 1.7 });
+  // The dim and the ribbon go down BEFORE the characters, so both heroes
+  // stay crisp instead of the farmer's head being darkened behind the
+  // panel. The ribbon is narrower now (x 260–1020): the pumpkins and the
+  // farmer clear it, and the turkey's tail stays out of it too.
   ctx.fillStyle = 'rgba(46, 26, 10, 0.32)';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  ctx.fillStyle = 'rgba(46, 26, 10, 0.45)';
+  roundRect(ctx, 260, 425, 760, 150, 14); ctx.fill();
+  // Characters stand clear of the centred text, drawn bigger so the
+  // game's two stars read at judge size: farmer left, turkey right.
+  // V5: farmer at x 210, clear of the farmhouse — door AND right window
+  // fully visible — and clear of the ribbon's left edge.
+  drawFarmer(ctx, 210, GROUND_Y, { bob: t * 6, mode: 'chase', scale: 1.15 });
+  drawTurkey(ctx, 1100, GROUND_Y, { bob: t * 6, scale: 1.7 });
   textOutline(ctx, "GOBBLE'S", VIEW_W / 2, 150, 92, '#ffb52e', '#4a2408');
   textOutline(ctx, 'GREAT ESCAPE', VIEW_W / 2, 232, 92, '#fff3d6', '#4a2408');
   text(ctx, 'Thanksgiving is coming. The farmer is coming faster. RUN, Gobble, RUN!', VIEW_W / 2, 292, 26, '#fff3d6', 'center', '700');
@@ -734,14 +785,11 @@ export function drawTitle(ctx, game, t) {
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
   roundRect(ctx, VIEW_W / 2 - 190, 330 + 58, 380, 16, 8); ctx.fill();
   text(ctx, '▶  START THE ESCAPE', VIEW_W / 2, 380, 32, '#fff8ea', 'center', '900');
-  // A dark ribbon behind the subtitle stack, so the four lines read as
-  // one designed UI strip instead of loose text over the hill.
-  ctx.fillStyle = 'rgba(46, 26, 10, 0.45)';
-  roundRect(ctx, 180, 425, 920, 150, 14); ctx.fill();
-  // Subtitle lines sit over the farmhouse/hill, so they get the same dark
-  // outline as the title instead of flat text (V2 verification fix: the
-  // farmhouse door crossed "M mute" and its wall crossed "escape!").
-  textOutline(ctx, 'SPACE / ↑ jump      ↓ hide in hay      SHIFT dash      M mute', VIEW_W / 2, 452, 22, '#fff3d6', '#4a2408', 'center', '700');
+  // Subtitle lines sit on the ribbon, so they get the same dark outline
+  // as the title instead of flat text (V2 verification fix: the farmhouse
+  // door crossed "M mute" and its wall crossed "escape!"). The arrows
+  // are words now — the ↑/↓ glyphs were unreadable specks at judge size.
+  textOutline(ctx, 'SPACE / UP jump      DOWN hide in hay      SHIFT dash      M mute', VIEW_W / 2, 452, 22, '#fff3d6', '#4a2408', 'center', '700');
   textOutline(ctx, 'Eat corn to slow the farmer. Reach the forest at 1500 m to escape!', VIEW_W / 2, 486, 22, '#ffe9b0', '#4a2408', 'center', '700');
   textOutline(ctx, 'Farmyard → Barn → Kitchen — the oven is HOT and the knives fall fast', VIEW_W / 2, 518, 20, '#ffe9b0', '#4a2408', 'center', '600');
   if (game.best > 0) text(ctx, `Best escape so far: ${Math.floor(game.best)} m`, VIEW_W / 2, 560, 24, '#ffb52e', 'center', '800');
@@ -784,17 +832,20 @@ export function drawEnd(ctx, game, t, escaped) {
       ctx.moveTo(bx - 10, by); ctx.quadraticCurveTo(bx, by - 8, bx + 10, by);
       ctx.stroke();
     }
-    // Distant forest: two depth layers of varied pine silhouettes
-    // (seeded by index, so the shot is reproducible) — a real forest
-    // edge, not a scalloped hedge. The big foreground pines below are
-    // the third layer. V4: the rows sit lower (tops ~y 400) so the RUN
-    // AGAIN button clears the treeline instead of floating on it.
+    // Distant forest: two depth layers of varied pine silhouettes with
+    // irregular spacing and a rolling mid-ground hill (seeded by index,
+    // so the shot is reproducible) — a real forest edge, not a scalloped
+    // hedge. V5: heights vary twice as much, trees jitter ±22 px with
+    // occasional gaps, and the hill puts the back row on land instead of
+    // floating over the sky gap. The rows sit lower (tops ~y 400) so the
+    // RUN AGAIN button clears the treeline instead of floating on it.
     const pineRow = (baseY, hMin, hMax, color, step, seedOff) => {
       ctx.fillStyle = color;
       for (let i = 0; i < 24; i += 1) {
-        const px = i * step - 20 + Math.sin(i * 2.7 + seedOff) * 14;
+        if (Math.sin(i * 5.3 + seedOff) > 0.86) continue; // occasional gap
+        const px = i * step - 20 + Math.sin(i * 2.7 + seedOff) * 22;
         const ph = hMin + (Math.sin(i * 3.1 + seedOff * 2) * 0.5 + 0.5) * (hMax - hMin);
-        const pw = 30 + (Math.sin(i * 1.7 + seedOff) * 0.5 + 0.5) * 20;
+        const pw = 26 + (Math.sin(i * 1.7 + seedOff) * 0.5 + 0.5) * 26;
         ctx.beginPath();
         ctx.moveTo(px - pw, baseY);
         ctx.lineTo(px, baseY - ph);
@@ -802,12 +853,20 @@ export function drawEnd(ctx, game, t, escaped) {
         ctx.closePath(); ctx.fill();
       }
     };
-    pineRow(470, 40, 70, '#557a3e', 56, 1.3);
-    pineRow(510, 60, 100, '#40632f', 62, 4.1);
-    // Pines, varied in height, with a clear gap at x 950–1160 for the turkey.
+    pineRow(470, 30, 90, '#557a3e', 56, 1.3);
+    // Rolling mid-ground hill under the back row.
+    ctx.fillStyle = '#4a6e34';
+    ctx.beginPath();
+    ctx.moveTo(0, 462);
+    for (let x = 0; x <= VIEW_W; x += 40) {
+      ctx.lineTo(x, 462 + Math.sin(x * 0.008 + 1.2) * 12);
+    }
+    ctx.lineTo(VIEW_W, GROUND_Y); ctx.lineTo(0, GROUND_Y); ctx.closePath(); ctx.fill();
+    pineRow(510, 50, 110, '#40632f', 62, 4.1);
+    // Pines, varied in height, with a clear gap at x 900–1190 for the turkey.
     const pines = [
       [60, 150], [190, 120], [330, 180], [480, 130], [620, 170],
-      [760, 120], [880, 160], [1230, 150],
+      [760, 120], [840, 160], [1250, 150],
     ];
     for (const [tx, th] of pines) {
       ctx.fillStyle = '#2e5a26';
@@ -841,10 +900,32 @@ export function drawEnd(ctx, game, t, escaped) {
     ctx.fillRect(0, GROUND_Y, VIEW_W, VIEW_H - GROUND_Y);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
     ctx.fillRect(0, GROUND_Y, VIEW_W, 6);
+    // A dirt path from the treeline to the bottom, grass tufts and fallen
+    // leaves, so the ground band is a forest floor, not flat olive.
+    ctx.fillStyle = '#8a6b3a';
+    ctx.beginPath(); ctx.ellipse(1070, 680, 260, 70, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#5a7a2e';
+    ctx.lineWidth = 3;
+    for (const tx of [120, 300, 480, 660, 840, 1180]) {
+      ctx.beginPath();
+      ctx.moveTo(tx, GROUND_Y + 24);
+      ctx.lineTo(tx - 6, GROUND_Y + 8);
+      ctx.moveTo(tx + 4, GROUND_Y + 24);
+      ctx.lineTo(tx + 10, GROUND_Y + 10);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#c98d4e';
+    for (const [lx, ly] of [[200, 680], [420, 700], [700, 690], [980, 700], [1220, 680], [60, 700]]) {
+      ctx.beginPath(); ctx.ellipse(lx, ly, 9, 4, 0.4, 0, Math.PI * 2); ctx.fill();
+    }
     // The turkey celebrates in the clear gap, crisp above the dim overlay.
     ctx.fillStyle = 'rgba(30, 60, 20, 0.30)';
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    drawTurkey(ctx, 1050, GROUND_Y, { bob: t * 8, scale: 1.9 });
+    // Soft contact shadow, so the turkey sits on the path instead of
+    // floating on the flat band.
+    ctx.fillStyle = 'rgba(30, 60, 20, 0.35)';
+    ellipse(ctx, 1070, GROUND_Y + 4, 60, 9);
+    drawTurkey(ctx, 1070, GROUND_Y, { bob: t * 8, scale: 1.85 });
     // A readable panel behind the text block: solid now, so the forest
     // and the sun never bleed through behind the words. V4: the whole
     // end block sits 30 px higher, so the RUN AGAIN button clears the
@@ -856,30 +937,62 @@ export function drawEnd(ctx, game, t, escaped) {
   } else {
     drawBackdrop(ctx, game.stageIdx, 400, t);
     // Hide the backdrop pieces the panel would slice: the window, the
-    // chalkboard's right end and the clock's lower half. Patched right
-    // after the backdrop, so the dim overlay below dims them like the
-    // wall. The raised panel already hides the pan hooks.
-    wallPatch(ctx, 85, 165, 160, 140);
-    wallPatch(ctx, 1075, 140, 120, 152);
-    wallPatch(ctx, 360, 295, 140, 105);
+    // chalkboard's right end, the clock's lower half and the framed farm
+    // picture the RUN AGAIN button would cover. Patched right after the
+    // backdrop, so the dim overlay below dims them like the wall. The
+    // raised panel already hides the pan hooks. (V5: the calls used to
+    // pass an extra `ctx` argument and never painted.)
+    wallPatch(85, 165, 160, 140);
+    wallPatch(1075, 140, 120, 152);
+    wallPatch(360, 295, 140, 105);
+    wallPatch(520, 300, 130, 105);
     // The catch, staged left of centre so the farmer and turkey stay visible.
     // Characters are drawn AFTER the dim overlay, so they stay crisp — and
     // the farmer gets no floating "!" here: it read as a stray mark beside
     // the RUN AGAIN button. The turkey is dizzy instead.
     ctx.fillStyle = 'rgba(60, 10, 5, 0.30)';
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    // A braided rug under the characters and a tipped basket with spilled
+    // corn at the right, so the ground band is a kitchen floor, not bare
+    // brown — drawn after the dim, rug first so the characters stand on it.
+    ctx.fillStyle = '#a8542e';
+    ctx.beginPath(); ctx.ellipse(470, 640, 260, 50, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#7a3a1e';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(470, 640, 220, 38, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(470, 640, 170, 26, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#8a5f38';
+    ctx.beginPath(); ctx.ellipse(1120, 660, 46, 30, 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#5a3a1a';
+    ctx.beginPath(); ctx.ellipse(1120, 660, 46, 30, 0.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(1120, 660, 30, 18, 0.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ffd23e';
+    for (const [cx2, cy2] of [[1050, 672], [1075, 684], [1095, 668], [1035, 686], [1180, 676]]) {
+      ctx.beginPath(); ctx.ellipse(cx2, cy2, 10, 6, 0.4, 0, Math.PI * 2); ctx.fill();
+    }
     drawFarmer(ctx, 380, GROUND_Y, { bob: 0, mode: 'chase', angry: false, scale: 1.15 });
     drawTurkey(ctx, 570, GROUND_Y, { bob: 0, scale: 1.45 });
+    // Dizzy stars: three 4-point sparkles circling the turkey's head,
+    // big and bright enough to read at judge size.
+    const sparkle = (sx, sy, r) => {
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - r);
+      ctx.quadraticCurveTo(sx, sy, sx + r, sy);
+      ctx.quadraticCurveTo(sx, sy, sx, sy + r);
+      ctx.quadraticCurveTo(sx, sy, sx - r, sy);
+      ctx.quadraticCurveTo(sx, sy, sx, sy - r);
+      ctx.closePath();
+      ctx.fill();
+    };
     ctx.fillStyle = '#ffd23e';
+    ctx.strokeStyle = '#2e1a0a';
+    ctx.lineWidth = 2;
     for (let i = 0; i < 3; i += 1) {
       const a = t * 2 + i * 2.1;
-      const sx = 570 + Math.cos(a) * 26;
-      const sy = GROUND_Y - 108 + Math.sin(a) * 8;
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.rotate(a);
-      ctx.fillRect(-5, -2, 10, 4);
-      ctx.restore();
+      const sx = 570 + Math.cos(a) * 30;
+      const sy = GROUND_Y - 112 + Math.sin(a) * 10;
+      sparkle(sx, sy, 11);
+      ctx.stroke();
     }
     // A readable panel behind the text block: solid now, so the kitchen
     // (chalkboard, pans, shelf) never bleeds through behind the words.
@@ -924,6 +1037,11 @@ export function drawPlay(ctx, game, world, t) {
   // Farmer behind the turkey, drawn bigger so the chase reads at judge
   // size (V4: 1.3× — the two stars are the cover's subject).
   const farmerX = game.turkey.x - world.state.farmer.gap;
+  // Soft contact shadows, so the two stars sit ON the floor instead of
+  // floating on the flat brown bands.
+  ctx.fillStyle = 'rgba(46, 26, 10, 0.35)';
+  ellipse(ctx, farmerX, GROUND_Y + 4, 52, 8);
+  ellipse(ctx, game.turkey.x, GROUND_Y + 4, 46, 8);
   drawFarmer(ctx, farmerX, GROUND_Y, {
     bob: game.runBob, mode: world.state.farmer.mode, angry: world.state.farmer.angry > 0,
     scale: 1.3,

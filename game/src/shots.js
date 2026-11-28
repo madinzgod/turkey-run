@@ -44,10 +44,15 @@ export function applyShot(name, game, world) {
     game.turkey.vy = 0;
     game.turkey.speed = STAGES[2].speed;
     seedWorld(world, 77, 1180, 2);
+    // V5: drop world-spawned feathers on the counter's right end — one
+    // landed on the pie and the two read as one blob.
+    world.state.entities = world.state.entities.filter(
+      (e) => !(e.kind === 'feather' && e.x > 1000),
+    );
     // Farmer close, but not covering the turkey: both must read at a glance.
-    // V4: gap 140 → 150, so the turkey's tail fan still clears the farmer
-    // at the bigger V4 character scales (turkey 1.35×, farmer 1.3×).
-    world.state.farmer.gap = 150;
+    // V5: gap 150 → 172, so the turkey's tail fan clears the farmer's
+    // pitchfork at the V4 character scales (turkey 1.35×, farmer 1.3×).
+    world.state.farmer.gap = 172;
     world.state.entities.push(
       { kind: 'oven', x: 980, y: GROUND_Y - 118, w: 96, h: 118, passed: false },
       { kind: 'pot', x: 1140, y: GROUND_Y - 52, w: 62, h: 52, passed: false },

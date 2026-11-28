@@ -45,22 +45,28 @@ export function applyShot(name, game, world) {
     game.turkey.speed = STAGES[2].speed;
     seedWorld(world, 77, 1180, 2);
     // Farmer close, but not covering the turkey: both must read at a glance.
-    // V3: gap 92 → 140, so the turkey's tail fan clears the farmer's body
-    // (at 92 the tail sat over his legs and the two read as one blob).
-    world.state.farmer.gap = 140;
+    // V4: gap 140 → 150, so the turkey's tail fan still clears the farmer
+    // at the bigger V4 character scales (turkey 1.35×, farmer 1.3×).
+    world.state.farmer.gap = 150;
     world.state.entities.push(
       { kind: 'oven', x: 980, y: GROUND_Y - 118, w: 96, h: 118, passed: false },
       { kind: 'pot', x: 1140, y: GROUND_Y - 52, w: 62, h: 52, passed: false },
     );
-    placeCornRow(world, 620, GROUND_Y - 90);
+    // V4: the corn row sits ON the counter top (y 446) instead of
+    // floating on the counter face below it.
+    placeCornRow(world, 480, GROUND_Y - 150);
+    // V4: the feather floats in open wall right of the roast, clear of
+    // the roast's drumsticks and left of the utensil rail.
     world.state.entities.push(
-      { kind: 'feather', x: 760, y: GROUND_Y - 170, w: 34, h: 34, passed: false, bob: 1 },
+      { kind: 'feather', x: 880, y: 380, w: 34, h: 34, passed: false, bob: 1 },
     );
     // A carving knife already falling, right ahead of the turkey, plus a
     // second knife telegraphing its warning shadow further ahead.
+    // V4: the falling knife drops lower (y 300), so its tip nears the
+    // counter instead of hanging in empty wall.
     world.state.knives.push(
       {
-        x: 700, y: 260, vy: 420, state: 'fall', t: 1, warnX: 700, warnW: 46,
+        x: 700, y: 300, vy: 420, state: 'fall', t: 1, warnX: 700, warnW: 46,
       },
       {
         x: 890, y: -90, vy: 0, state: 'warn', t: 0.2, warnX: 890, warnW: 46,
